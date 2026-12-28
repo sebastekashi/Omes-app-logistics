@@ -1,12 +1,13 @@
 :root {
-  --green-950:#073b35;
-  --green-900:#0b4a42;
-  --green-700:#16806f;
-  --green-500:#38a58f;
-  --ink:#18211f;
-  --muted:#71807c;
-  --line:#e5ece8;
-  --canvas:#f4f7f5;
+  --omes-blue-950:#005b93;
+  --omes-blue-900:#00629b;
+  --omes-blue:#0077bc;
+  --omes-cyan:#20bcd4;
+  --omes-yellow:#fff200;
+  --ink:#1b2a33;
+  --muted:#71808a;
+  --line:#dce6ed;
+  --canvas:#eef4f7;
   --white:#fff;
   --sidebar:248px;
 }
@@ -33,7 +34,7 @@ button{cursor:pointer}
   width:var(--sidebar);
   display:flex;
   flex-direction:column;
-  background:var(--green-950);
+  background:var(--omes-blue-950);
   color:white;
   transition:transform .25s ease;
 }
@@ -53,7 +54,8 @@ button{cursor:pointer}
   height:36px;
   display:grid;
   place-items:center;
-  border:2px solid #a9d2c6;
+  border:2px solid var(--omes-cyan);
+  background:linear-gradient(135deg,var(--omes-yellow) 0 28%,transparent 28%);
   border-radius:50%;
   font-family:Arial,sans-serif;
   font-size:19px;
@@ -84,7 +86,7 @@ button{cursor:pointer}
 .nav button.on{
   background:rgba(255,255,255,.11);
   color:white;
-  box-shadow:inset 3px 0 0 #73bba9;
+  box-shadow:inset 3px 0 0 var(--omes-yellow);
 }
 .nav button[data-act="logout"]{
   margin-top:8px;
@@ -108,8 +110,8 @@ button{cursor:pointer}
   display:grid;
   place-items:center;
   border-radius:50%;
-  background:#dcebe6;
-  color:var(--green-900);
+  background:#dbeaf2;
+  color:var(--omes-blue-900);
   font-size:11px;
   font-weight:800;
 }
@@ -148,7 +150,7 @@ button{cursor:pointer}
   right:9px;
   border:2px solid white;
   border-radius:50%;
-  background:#df7f63;
+  background:var(--omes-yellow);
 }
 
 .main{
@@ -183,7 +185,7 @@ button.b{
   border:0;
   border-radius:7px;
   padding:8px 13px;
-  background:var(--green-900);
+  background:var(--omes-blue);
   color:white;
   font-size:12px;
   font-weight:700;
@@ -192,10 +194,10 @@ button.b{
 button.g{
   border:1px solid var(--line);
   background:#f7faf8;
-  color:#61706b;
+  color:#60727d;
   box-shadow:none;
 }
-button.r{background:#bd7056}
+button.r{background:#b85c42}
 
 input,select,textarea{
   min-height:38px;
@@ -207,8 +209,8 @@ input,select,textarea{
   outline:none;
 }
 input:focus,select:focus,textarea:focus{
-  border-color:var(--green-500);
-  box-shadow:0 0 0 3px rgba(56,165,143,.11);
+  border-color:var(--omes-cyan);
+  box-shadow:0 0 0 3px rgba(32,188,212,.12);
 }
 
 table{width:100%;border-collapse:collapse}
@@ -219,7 +221,7 @@ td,th{
   vertical-align:middle;
 }
 th{
-  color:#7d8c87;
+  color:#71808a;
   font-size:10px;
   text-transform:uppercase;
   letter-spacing:.6px;
@@ -229,12 +231,12 @@ th{
   display:inline-block;
   padding:4px 8px;
   border-radius:20px;
-  background:#edf1ef;
-  color:#61706b;
+  background:#edf3f6;
+  color:#60727d;
   font-size:10px;
   font-weight:800;
 }
-.tag.enviado{background:#dcefe9;color:#397d6d}
+.tag.enviado{background:#d8eff3;color:#16788a}
 .tag.ignorado{background:#fae7df;color:#a45f48}
 
 .msg{
@@ -245,33 +247,33 @@ th{
   white-space:pre-wrap;
   line-height:1.5;
 }
-.msg.u{margin-left:auto;background:var(--green-900);color:white}
-.msg.a{background:#edf2ef;color:var(--ink)}
+.msg.u{margin-left:auto;background:var(--omes-blue);color:white}
+.msg.a{background:#edf3f6;color:var(--ink)}
 
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .day{
   min-height:84px;
   padding:7px;
   overflow:hidden;
-  border:1px solid #edf1ef;
+  border:1px solid #e5edf1;
   border-radius:7px;
   background:#fafcfb;
   cursor:pointer;
 }
 .day.off{border:0;background:none;cursor:default}
-.day.today{outline:2px solid var(--green-500)}
+.day.today{outline:2px solid var(--omes-cyan)}
 .ev{
   margin-top:4px;
   padding:3px 5px;
   overflow:hidden;
   border-radius:4px;
-  background:#dcefe9;
-  color:#397d6d;
+  background:#d8eff3;
+  color:#16788a;
   font-size:11px;
   white-space:nowrap;
   text-overflow:ellipsis;
 }
-.wd{padding:4px;text-align:center;color:#7d8c87;font-size:11px;font-weight:700}
+.wd{padding:4px;text-align:center;color:#71808a;font-size:11px;font-weight:700}
 
 .login-page{
   min-height:100vh;
@@ -292,15 +294,15 @@ th{
   display:flex;
   align-items:center;
   gap:11px;
-  color:var(--green-950);
+  color:var(--omes-blue-950);
 }
-.login-brand .brand-mark{border-color:var(--green-700)}
+.login-brand .brand-mark{border-color:var(--omes-cyan)}
 .login-content{width:min(100%,420px);margin:auto 0}
-.login-kicker{margin:0 0 10px;color:var(--green-700);font-size:10px;font-weight:800;letter-spacing:1.7px}
+.login-kicker{margin:0 0 10px;color:var(--omes-blue);font-size:10px;font-weight:800;letter-spacing:1.7px}
 .login-content h1{margin:0 0 10px;font-size:38px;line-height:1.1;letter-spacing:-1.2px}
 .login-description{margin:0 0 28px;color:var(--muted);line-height:1.6}
 .login-content form{display:grid}
-.login-content label{margin-bottom:8px;color:#5e6d68;font-size:12px;font-weight:700}
+.login-content label{margin-bottom:8px;color:#60727d;font-size:12px;font-weight:700}
 .login-content input{
   width:100%;
   height:48px;
@@ -311,7 +313,7 @@ th{
   height:48px;
   border:0;
   border-radius:7px;
-  background:var(--green-900);
+  background:var(--omes-blue);
   color:white;
   font-weight:700;
 }
@@ -321,8 +323,8 @@ th{
   overflow:hidden;
   background:
     linear-gradient(135deg,rgba(7,59,53,.12),rgba(7,59,53,.78)),
-    radial-gradient(circle at 72% 28%,#77ab9e 0 8%,transparent 9%),
-    linear-gradient(145deg,#87b6a9 0%,#2f7568 48%,#073b35 100%);
+    radial-gradient(circle at 72% 28%,#87cce3 0 8%,transparent 9%),
+    linear-gradient(145deg,#55b8d5 0%,#0077bc 48%,#005b93 100%);
 }
 .visual-grid{
   position:absolute;
@@ -372,7 +374,7 @@ th{
     background:transparent;
   }
   .menu-button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7}
-  .topbar-title{display:flex;align-items:center;gap:6px;color:var(--green-900);font-size:13px}
+  .topbar-title{display:flex;align-items:center;gap:6px;color:var(--omes-blue-900);font-size:13px}
   .topbar-title span{font-weight:800;letter-spacing:1.5px}
   .topbar-title strong{font-weight:600}
   .main{min-height:calc(100vh - 64px);padding:22px 16px 36px}
