@@ -17,7 +17,16 @@ Abre `http://localhost:3000`. A palavra-passe tem de ter pelo menos 12 caractere
 
 ### Alojamento público
 
-Constrói a imagem Docker deste repositório e configura estas variáveis no serviço de alojamento:
+O repositório inclui `render.yaml` para criar um serviço Docker gratuito no Render:
+
+1. Cria ou inicia sessão numa conta em [Render](https://render.com/).
+2. Escolhe **New → Blueprint**, liga esta conta GitHub e seleciona `sebastekashi/Omes-app-logistics`.
+3. Confirma e aplica o Blueprint. O Render cria a palavra-passe do site e publica o serviço com um endereço HTTPS `onrender.com`.
+4. Em **Environment**, copia `SITE_PASSWORD` e partilha-a apenas com utilizadores autorizados. Não a guardes no repositório.
+
+O plano gratuito não oferece armazenamento persistente. Os PDFs carregados, inventário, eventos e restantes dados guardados no disco local podem desaparecer quando o serviço reinicia ou é atualizado; o serviço também pode suspender-se após inatividade. **Não uses o plano gratuito para dados importantes ou operacionais.** Para conservar dados, altera o Blueprint para um plano compatível com disco persistente e anexa um disco em `/var/data`.
+
+Para outro alojamento, configura estas variáveis no serviço:
 
 - `SITE_PASSWORD`: palavra-passe longa, privada e com pelo menos 12 caracteres.
 - `NODE_ENV=production`: ativa cookies `Secure`; o site deve estar atrás de HTTPS.
@@ -25,7 +34,7 @@ Constrói a imagem Docker deste repositório e configura estas variáveis no ser
 - `ANTHROPIC_API_KEY` (opcional): chave guardada no servidor para ativar o assistente.
 - `ANTHROPIC_MODEL` (opcional): modelo Claude predefinido.
 
-O armazenamento persistente é obrigatório: sem um volume, dados e ficheiros podem perder-se quando o serviço reiniciar ou for atualizado. O acesso é protegido por uma palavra-passe comum — partilha-a apenas com pessoas autorizadas. A chave Anthropic não é enviada ao navegador. O assistente web dá sugestões; não altera os dados.
+O acesso é protegido por uma palavra-passe comum — partilha-a apenas com pessoas autorizadas. A chave Anthropic não é enviada ao navegador. O assistente web dá sugestões; não altera os dados.
 
 ## Aplicação desktop
 
