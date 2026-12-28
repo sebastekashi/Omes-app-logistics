@@ -1,0 +1,10 @@
+{
+  "name": "envio-docs",
+  "version": "0.1.0",
+  "description": "Preenche PDFs em lote e prepara o envio assistido para grupos de WhatsApp",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder" },
+  "dependencies": { "@anthropic-ai/sdk": "latest", "pdf-lib": "^1.17.1", "xlsx": "^0.18.5" },
+  "devDependencies": { "electron": "latest", "electron-builder": "latest" },
+  "build": { "appId": "local.envio.docs", "productName": "Envio de Documentos", "files": ["main.js","preload.js","renderer/**","package.json"] }
+}
