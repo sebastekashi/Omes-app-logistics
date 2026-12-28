@@ -1,31 +1,53 @@
-# Envio de Documentos (desktop)
+# OMES Logistics
 
-Preenche PDFs em lote a partir de uma folha de dados e prepara o **envio assistido** para grupos de WhatsApp.
-Dados só no dispositivo (pasta de dados da app). Requer Node.js 20+.
+Aplicação para preencher PDFs em lote, gerir inventário e eventos e preparar o envio assistido de documentos para grupos de WhatsApp.
 
-## Arrancar
-    npm install
-    npm start
+## Aplicação web
 
-## Instalador (Windows .exe / macOS .dmg)
-    npm run dist
+A versão web tem um servidor Node.js e uma palavra-passe partilhada para proteger os dados. Todos os utilizadores autenticados veem o mesmo inventário, eventos, documentos e definições; não existem contas individuais.
 
-## Menus
-- **Documentos:** modelos PDF, dados (CSV/Excel, inventário ou eventos), mapeamento e geração (editáveis por defeito).
-- **Inventário:** tabela editável (nome, categoria, qtd, unidade, local, estado, notas) com importação/exportação CSV.
+Requer Node.js 20 ou superior.
+
+```sh
+npm install
+SITE_PASSWORD='uma-palavra-passe-longa-e-unica' npm run web
+```
+
+Abre `http://localhost:3000`. A palavra-passe tem de ter pelo menos 12 caracteres. Os dados e ficheiros carregados ficam em `data/`; define `DATA_DIR` para escolher outro diretório persistente. Os ficheiros carregados estão limitados a 25 MB. A importação suporta CSV e Excel `.xlsx`; o formato legado `.xls` não é suportado.
+
+### Alojamento público
+
+Constrói a imagem Docker deste repositório e configura estas variáveis no serviço de alojamento:
+
+- `SITE_PASSWORD`: palavra-passe longa, privada e com pelo menos 12 caracteres.
+- `NODE_ENV=production`: ativa cookies `Secure`; o site deve estar atrás de HTTPS.
+- `DATA_DIR=/var/data`: diretório num volume persistente para inventário, eventos, modelos e PDFs (valor predefinido na imagem Docker).
+- `ANTHROPIC_API_KEY` (opcional): chave guardada no servidor para ativar o assistente.
+- `ANTHROPIC_MODEL` (opcional): modelo Claude predefinido.
+
+O armazenamento persistente é obrigatório: sem um volume, dados e ficheiros podem perder-se quando o serviço reiniciar ou for atualizado. O acesso é protegido por uma palavra-passe comum — partilha-a apenas com pessoas autorizadas. A chave Anthropic não é enviada ao navegador. O assistente web dá sugestões; não altera os dados.
+
+## Aplicação desktop
+
+A aplicação Electron continua disponível:
+
+```sh
+npm install
+npm start
+```
+
+Para criar instaladores para Windows/macOS:
+
+```sh
+npm run dist
+```
+
+## Funcionalidades
+
+- **Documentos:** modelos PDF preenchíveis, importação CSV/Excel (.xlsx), mapeamento e geração de PDFs em lote.
+- **Inventário:** tabela editável com importação CSV/Excel (.xlsx) e exportação CSV.
 - **Eventos:** calendário mensal editável.
-- **Exportação WhatsApp:** fila de envio assistido.
-- **Assistente IA:** gere inventário, eventos, mapeamento e geração (com confirmação).
+- **Exportação WhatsApp:** fila assistida; o envio de mensagens continua manual.
+- **Assistente IA:** na aplicação desktop pode executar alterações após confirmação; na web fornece sugestões sem alterar dados.
 
-## Utilização
-1. **Definições:** pasta de saída, coluna do grupo (por defeito `grupo`), chave API e identificador do modelo Claude.
-2. **Modelos:** adiciona um PDF com campos de formulário.
-3. **Dados e mapeamento:** importa CSV/Excel, mapeia colunas -> campos e gera os documentos.
-4. **Fila de envio:** por grupo: «1 Ficheiro» (copia o PDF), cola no WhatsApp Desktop; «2 Legenda»; envia e marca ✓.
-5. **Assistente IA:** pede-lhe para mapear, definir legendas e gerar o lote. Pede confirmação antes de cada alteração.
-
-## Notas
-- O WhatsApp não é automatizado: o envio é sempre manual (evita violar os termos do serviço).
-- Copiar ficheiro para a área de transferência funciona em Windows (PowerShell) e macOS (osascript). Noutros sistemas usa «Mostrar».
-- A chave API fica cifrada com o cofre do sistema (Electron safeStorage).
-- O assistente só vê nomes de colunas, salvo se ativares a partilha de amostras nas Definições.
+Na versão web, os PDFs gerados podem ser descarregados pelo navegador. A cópia de ficheiros para o WhatsApp Desktop continua disponível apenas na aplicação desktop.

@@ -1,10 +1,12 @@
 {
   "name": "envio-docs",
   "version": "0.1.0",
-  "description": "Preenche PDFs em lote e prepara o envio assistido para grupos de WhatsApp",
+  "description": "Ferramenta de logística para desktop e web da OMES",
   "main": "main.js",
-  "scripts": { "start": "electron .", "dist": "electron-builder" },
-  "dependencies": { "@anthropic-ai/sdk": "latest", "pdf-lib": "^1.17.1", "xlsx": "^0.18.5" },
+  "scripts": { "start": "electron .", "web": "node web-server.js", "test": "node --test", "dist": "electron-builder" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@anthropic-ai/sdk": "latest", "exceljs": "^4.4.0", "pdf-lib": "^1.17.1" },
+  "overrides": { "unzipper": "^0.12.5", "uuid": "^11.1.1" },
   "devDependencies": { "electron": "latest", "electron-builder": "latest" },
-  "build": { "appId": "local.envio.docs", "productName": "Envio de Documentos", "files": ["main.js","preload.js","renderer/**","package.json"] }
+  "build": { "appId": "local.envio.docs", "productName": "OMES Logistics", "files": ["main.js","preload.js","spreadsheet.js","renderer/**","package.json"] }
 }

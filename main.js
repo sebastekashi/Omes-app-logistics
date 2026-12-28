@@ -1,7 +1,7 @@
 const { app, BrowserWindow, ipcMain, dialog, clipboard, shell, safeStorage } = require("electron");
 const path = require("path"), fs = require("fs"), { execFile } = require("child_process");
 const { PDFDocument, PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup } = require("pdf-lib");
-const XLSX = require("xlsx");
+const { readRows, toCsv } = require("./spreadsheet");
 const AnthropicPkg = require("@anthropic-ai/sdk");
 const Anthropic = AnthropicPkg.default || AnthropicPkg;
 
@@ -52,10 +52,9 @@ const API = {
     state.templates = state.templates.filter(x => x.id !== id); delete state.mapping[id]; save(); return true;
   },
   async importData() {
-    const r = await dialog.showOpenDialog(win, { filters: [{ name: "Dados", extensions: ["csv", "xlsx", "xls"] }], properties: ["openFile"] });
+    const r = await dialog.showOpenDialog(win, { filters: [{ name: "Dados", extensions: ["csv", "xlsx"] }], properties: ["openFile"] });
     if (r.canceled) return false;
-    const wb = XLSX.readFile(r.filePaths[0]);
-    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false });
+    const rows = await readRows(fs.readFileSync(r.filePaths[0]), r.filePaths[0]);
     if (!rows.length) throw new Error("Ficheiro sem linhas");
     state.dataset = { name: path.basename(r.filePaths[0]), columns: Object.keys(rows[0]), rows };
     save(); return { linhas: rows.length, colunas: state.dataset.columns };
@@ -145,10 +144,9 @@ const API = {
   invUpdate({ id, patch }) { const it = state.inventory.find(x => x.id === id); if (!it) throw new Error("Item inexistente"); Object.assign(it, clean(patch, INV_F)); save(); return it; },
   invDelete({ id }) { state.inventory = state.inventory.filter(x => x.id !== id); save(); return true; },
   async invImport() {
-    const r = await dialog.showOpenDialog(win, { filters: [{ name: "Dados", extensions: ["csv", "xlsx", "xls"] }], properties: ["openFile"] });
+    const r = await dialog.showOpenDialog(win, { filters: [{ name: "Dados", extensions: ["csv", "xlsx"] }], properties: ["openFile"] });
     if (r.canceled) return false;
-    const wb = XLSX.readFile(r.filePaths[0]);
-    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false });
+    const rows = await readRows(fs.readFileSync(r.filePaths[0]), r.filePaths[0]);
     for (const row of rows) {
       const o = {};
       for (const [k, v] of Object.entries(row)) { const f = INV_F.find(f => norm(f) === norm(k)); if (f) o[f] = v; }
@@ -159,8 +157,9 @@ const API = {
   async invExport() {
     const r = await dialog.showSaveDialog(win, { defaultPath: "inventario.csv", filters: [{ name: "CSV", extensions: ["csv"] }] });
     if (r.canceled) return false;
-    const ws = XLSX.utils.json_to_sheet(state.inventory.map(({ id, ...x }) => x));
-    fs.writeFileSync(r.filePath, "\ufeff" + XLSX.utils.sheet_to_csv(ws, { FS: ";" })); return r.filePath;
+    const fields = INV_F;
+    fs.writeFileSync(r.filePath, toCsv(fields, state.inventory.map(item => fields.map(field => item[field] ?? ""))));
+    return r.filePath;
   },
   evAdd({ event }) {
     const e = { id: uid(), titulo: "", data: "", inicio: "", fim: "", local: "", responsavel: "", notas: "", ...clean(event, EV_F) };

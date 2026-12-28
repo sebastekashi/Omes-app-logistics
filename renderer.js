@@ -3,13 +3,63 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const TABS = [["documentos", "Documentos"], ["inventario", "Inventário"], ["eventos", "Eventos"], ["exportacao", "Exportação WhatsApp"], ["agente", "Assistente IA"], ["defs", "Definições"]];
 let S, tab = "documentos", chat = [], busy = false;
 async function call(n, a) {
-  const r = await window.api.call(n, a);
+  let r;
+  if (window.api) r = await window.api.call(n, a);
+  else if (["addTemplate", "importData", "invImport"].includes(n)) {
+    const file = await chooseFile(n === "addTemplate" ? ".pdf,application/pdf" : ".csv,.xlsx");
+    if (!file) return false;
+    const form = new FormData();
+    form.set("action", n);
+    form.set("file", file);
+    const response = await fetch("/api/upload", { method: "POST", body: form });
+    const result = await response.json();
+    r = response.ok ? result : { __error: result.error || "Falha ao carregar o ficheiro." };
+  } else {
+    const response = await fetch("/api/call", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: n, args: a || {} })
+    });
+    const result = await response.json();
+    if (response.status === 401) {
+      window.location.replace("/login.html");
+      throw new Error("A sessão expirou.");
+    }
+    r = response.ok ? result : { __error: result.error || "O pedido falhou." };
+  }
   if (r && r.__error) { alert(r.__error); throw new Error(r.__error); }
   return r;
 }
+function chooseFile(accept) {
+  return new Promise(resolve => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = accept;
+    input.addEventListener("change", () => resolve(input.files[0] || null), { once: true });
+    input.addEventListener("cancel", () => resolve(null), { once: true });
+    input.click();
+  });
+}
+function downloadFile(id) {
+  const link = document.createElement("a");
+  link.href = `/api/download/${encodeURIComponent(id)}`;
+  link.download = "";
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+function downloadInventory() {
+  const link = document.createElement("a");
+  link.href = "/api/inventory.csv";
+  link.download = "inventario.csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
 async function refresh() { S = await call("state"); draw(); }
 function draw() {
-  $("#nav").innerHTML = TABS.map(([k, l]) => `<button data-tab="${k}" class="${k === tab ? "on" : ""}">${l}</button>`).join("");
+  $("#nav").innerHTML = TABS.map(([k, l]) => `<button data-tab="${k}" class="${k === tab ? "on" : ""}">${l}</button>`).join("") +
+    (window.api ? "" : `<button data-act="logout" style="margin-left:auto">Sair</button>`);
   $("#main").innerHTML = ({ documentos, inventario, eventos, exportacao, agente, defs })[tab]();
   const c = $("#chat"); if (c) c.scrollTop = c.scrollHeight;
 }
@@ -38,17 +88,18 @@ const fila = () => {
   <button class="b g" data-act="reveal" data-id="${q.id}">Mostrar</button><button class="b" data-act="mark" data-id="${q.id}" data-st="enviado">✓</button><button class="b g" data-act="mark" data-id="${q.id}" data-st="ignorado">Ignorar</button></div></td></tr>`).join("") || `<tr><td class="muted">Fila vazia.</td></tr>`}</table></div>`;
 };
 const agente = () => `<div class="card"><div id="chat" style="height:420px;overflow:auto">${chat.map(m => `<div class="msg ${m.r}">${esc(m.t)}</div>`).join("") ||
-  `<small>Ex.: «Mapeia os campos do modelo e gera os documentos com a legenda "Olá {grupo}, segue o documento"».</small>`}</div>
+  `<small>${window.api ? `Ex.: «Mapeia os campos do modelo e gera os documentos com a legenda "Olá {grupo}, segue o documento"».` : "Pede sugestões sobre organização logística; o assistente web não altera os dados."}</small>`}</div>
   <div class="row"><input id="ci" style="flex:1" placeholder="Escreve ao assistente…"><button class="b" data-act="send" ${busy ? "disabled" : ""}>${busy ? "…" : "Enviar"}</button><button class="b g" data-act="resetAgent">Nova conversa</button></div>
-  <small>${S.hasKey ? "" : "⚠ Define a chave da API em Definições. "}O assistente não envia nada: só prepara.</small></div>`;
+  <small>${S.hasKey ? "" : window.api ? "⚠ Define a chave da API em Definições. " : "⚠ O assistente não está configurado no servidor. "}
+  ${window.api ? "O assistente não envia nada: só prepara." : "O assistente web dá sugestões e não altera os dados."}</small></div>`;
 const defs = () => { const s = S.settings; return `<div class="card">
   <div class="row"><label>Coluna do grupo <input id="s_gc" value="${esc(s.groupColumn)}"></label></div>
   <div class="row"><label style="flex:1">Legenda por defeito (use {coluna})<br><input id="s_cap" style="width:100%" value="${esc(s.captionTemplate)}"></label></div>
   <div class="row"><label><input type="checkbox" id="s_fl" ${s.flatten ? "checked" : ""}> Achatar PDF (se ativo, os campos deixam de ser editáveis)</label></div>
-  <div class="row"><label><input type="checkbox" id="s_sv" ${s.sendValues ? "checked" : ""}> Permitir ao assistente ver amostras de valores dos dados (por defeito só vê os nomes das colunas)</label></div>
-  <div class="row">Pasta de saída: <b>${esc(s.outDir) || "—"}</b> <button class="b g" data-act="chooseOutDir">Escolher</button></div>
+  ${window.api ? `<div class="row"><label><input type="checkbox" id="s_sv" ${s.sendValues ? "checked" : ""}> Permitir ao assistente ver amostras de valores dos dados (por defeito só vê os nomes das colunas)</label></div>` : ""}
+  ${window.api ? `<div class="row">Pasta de saída: <b>${esc(s.outDir) || "—"}</b> <button class="b g" data-act="chooseOutDir">Escolher</button></div>` : `<div class="row">Ficheiros guardados no armazenamento privado do servidor.</div>`}
   <div class="row"><label>Modelo Claude <input id="s_model" size="34" value="${esc(s.model)}" placeholder="identificador do modelo"></label></div>
-  <div class="row"><label>Chave API <input id="s_key" type="password" size="34" placeholder="${S.hasKey ? "guardada (cofre do sistema)" : "sk-ant-..."}"></label></div>
+  ${window.api ? `<div class="row"><label>Chave API <input id="s_key" type="password" size="34" placeholder="${S.hasKey ? "guardada (cofre do sistema)" : "sk-ant-..."}"></label></div>` : `<div class="row">${S.hasKey ? "Assistente IA configurado pelo servidor." : "Assistente IA indisponível: falta configurar ANTHROPIC_API_KEY no servidor."}</div>`}
   <button class="b" data-act="saveSettings">Guardar</button></div>`; };
 const documentos = () => modelos() + dados();
 const exportacao = () => `<div class="card muted">Os PDFs são exportados ${S.settings.flatten ? "<b>não editáveis</b> (achatados)" : "<b>editáveis</b> (campos mantidos)"}. Altera em Definições.</div>` + fila();
@@ -89,10 +140,19 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const act = b.dataset.act, id = b.dataset.id;
   try {
+    if (act === "logout") {
+      await fetch("/api/logout", { method: "POST" });
+      window.location.replace("/login.html");
+      return;
+    }
     if (act === "invAdd") { await call("invAdd", { item: {} }); return refresh(); }
     if (act === "invDelete") { if (!confirm("Apagar item?")) return; await call("invDelete", { id }); return refresh(); }
     if (act === "invImport") { const n = await call("invImport"); if (n) alert(n + " linhas lidas"); return refresh(); }
-    if (act === "invExport") { const p = await call("invExport"); if (p) alert("Exportado para\n" + p); return; }
+    if (act === "invExport") {
+      if (window.api) { const p = await call("invExport"); if (p) alert("Exportado para\n" + p); }
+      else { await call("invExport"); downloadInventory(); }
+      return;
+    }
     if (act === "useInv" || act === "useEv") { const r = await call("useAsData", { source: act === "useInv" ? "inventario" : "eventos" }); alert(r.linhas + " linhas carregadas como dados"); return refresh(); }
     if (act === "calPrev") { cal.m--; if (cal.m < 0) { cal.m = 11; cal.y--; } return draw(); }
     if (act === "calNext") { cal.m++; if (cal.m > 11) { cal.m = 0; cal.y++; } return draw(); }
@@ -109,15 +169,32 @@ document.addEventListener("click", async e => {
     if (act === "send") return send();
     if (act === "resetAgent") { await call("resetAgent"); chat = []; return refresh(); }
     if (act === "saveSettings") {
-      await call("saveSettings", { settings: { groupColumn: $("#s_gc").value.trim(), captionTemplate: $("#s_cap").value, flatten: $("#s_fl").checked, sendValues: $("#s_sv").checked, model: $("#s_model").value.trim() } });
-      if ($("#s_key").value) await call("setKey", { key: $("#s_key").value });
+      await call("saveSettings", { settings: { groupColumn: $("#s_gc").value.trim(), captionTemplate: $("#s_cap").value, flatten: $("#s_fl").checked, sendValues: window.api ? $("#s_sv").checked : false, model: $("#s_model").value.trim() } });
+      if (window.api && $("#s_key").value) await call("setKey", { key: $("#s_key").value });
       alert("Guardado");
     } else if (act === "mark") await call("mark", { id, status: b.dataset.st });
-    else if (act === "generate") { const r = await call("generate", { templateId: id }); alert(`${r.gerados} documentos gerados em\n${r.pasta}`); tab = "exportacao"; }
+    else if (act === "generate") {
+      const r = await call("generate", { templateId: id });
+      alert(window.api ? `${r.gerados} documentos gerados em\n${r.pasta}` : `${r.gerados} documentos gerados.`);
+      tab = "exportacao";
+    }
     else if (act === "autoMap") await call("autoMap", { templateId: id });
     else if (act === "removeTemplate" && !confirm("Remover modelo?")) return;
     else if (act === "clearQueue" && !confirm("Limpar a fila?")) return;
-    else if (act === "copyFile" || act === "copyCaption") { await call(act, { id }); b.textContent = "Copiado ✓"; return; }
+    else if (act === "copyFile" || act === "reveal") {
+      if (window.api) await call(act, { id });
+      else downloadFile(id);
+      b.textContent = window.api ? "Copiado ✓" : "Transferido ✓";
+      return;
+    } else if (act === "copyCaption") {
+      const caption = await call(act, { id });
+      if (!window.api) await navigator.clipboard.writeText(caption);
+      b.textContent = "Copiado ✓";
+      return;
+    } else if (act === "openWhatsApp" && !window.api) {
+      window.open("https://web.whatsapp.com/", "_blank", "noopener,noreferrer");
+      return;
+    }
     else await call(act, { id, templateId: id });
   } catch { return; }
   refresh();
