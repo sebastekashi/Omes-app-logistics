@@ -207,4 +207,12 @@ document.addEventListener("change", async e => {
   if ("filter" in m) { invQ = e.target.value; draw(); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "ci") send(); });
+const menuButton = $("#menuButton");
+const sidebar = $("#sidebar");
+if (menuButton && sidebar) {
+  menuButton.addEventListener("click", () => sidebar.classList.toggle("open"));
+  document.addEventListener("click", event => {
+    if (event.target.closest("[data-tab]") && window.innerWidth <= 760) sidebar.classList.remove("open");
+  });
+}
 refresh();

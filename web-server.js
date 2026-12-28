@@ -469,6 +469,9 @@ async function handle(req, res) {
     res.writeHead(204, { "Cache-Control": "public, max-age=86400" });
     return res.end();
   }
+  if (req.method === "GET" && url.pathname === "/styles.css") {
+    return sendFile(res, path.join(ROOT, "styles.css"), "styles.css", "text/css; charset=utf-8", "inline");
+  }
   if (req.method === "POST" && url.pathname === "/api/login") {
     const ip = req.socket.remoteAddress || "unknown";
     for (const [address, value] of loginAttempts) {

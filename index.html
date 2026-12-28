@@ -1,16 +1,48 @@
-<!DOCTYPE html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>OMES Logistics</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f1f5f9;color:#0f172a}
-nav{display:flex;gap:4px;background:#0f172a;padding:8px}nav button{background:none;border:0;color:#cbd5e1;padding:8px 14px;border-radius:6px;cursor:pointer}
-nav button.on{background:#22c55e;color:#052e16;font-weight:600}main{padding:16px;max-width:1000px;margin:auto}
-.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
-button.b{background:#16a34a;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}button.g{background:#e2e8f0;color:#0f172a}button.r{background:#dc2626}
-input,select,textarea{border:1px solid #cbd5e1;border-radius:6px;padding:6px;font:inherit}table{border-collapse:collapse;width:100%}
-td,th{border-bottom:1px solid #e2e8f0;padding:6px;text-align:left;vertical-align:middle}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
-small,.muted{color:#64748b}.tag{padding:2px 8px;border-radius:99px;background:#e2e8f0}.tag.enviado{background:#bbf7d0}.tag.ignorado{background:#fecaca}
-.msg{padding:8px 10px;border-radius:8px;margin:6px 0;white-space:pre-wrap}.u{background:#dcfce7}.a{background:#e2e8f0}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.day{min-height:84px;background:#f8fafc;border-radius:6px;padding:4px;cursor:pointer;overflow:hidden}.day.off{background:none;cursor:default}.day.today{outline:2px solid #22c55e}.ev{background:#bbf7d0;border-radius:4px;padding:1px 4px;margin-top:2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wd{font-weight:600;text-align:center;color:#64748b}
-</style></head><body><nav id="nav"></nav><main id="main"></main><script src="renderer.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073b35">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <title>OMES Logistics</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="OMES Logistics">
+        <span class="brand-mark">O</span>
+        <span class="brand-name">OMES</span>
+      </a>
+      <nav id="nav" class="nav" aria-label="Navegação principal"></nav>
+      <div class="sidebar-footer">
+        <div class="profile-mark">OM</div>
+        <div class="profile-copy">
+          <strong>OMES</strong>
+          <span>Gestão logística</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" type="button" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="topbar-title">
+          <span>OMES</span>
+          <strong>Logistics</strong>
+        </div>
+        <button class="topbar-icon" type="button" aria-label="Notificações">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16H6l1.5-2V9a4.5 4.5 0 0 1 9 0v5zM10 19h4"/></svg>
+          <i></i>
+        </button>
+      </header>
+      <main id="main" class="main"></main>
+    </div>
+  </div>
+  <script src="/renderer.js"></script>
+</body>
+</html>
