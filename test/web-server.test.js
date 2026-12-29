@@ -38,6 +38,10 @@ test("web service requires auth and supports uploads, PDF generation, and downlo
   assert.equal(root.status, 200);
   assert.match(await root.text(), /Iniciar sessão/);
   assert.match(root.headers.get("content-disposition"), /^inline/);
+  const logo = await fetch(`${base}/omes-logo.png`);
+  assert.equal(logo.status, 200);
+  assert.match(logo.headers.get("content-type"), /image\/png/);
+  assert.deepEqual(Buffer.from(await logo.arrayBuffer()).subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   assert.equal((await fetch(`${base}/api/call`, { method: "POST", body: "{}" })).status, 401);
 
   const login = async pass => fetch(`${base}/api/login`, {
@@ -49,6 +53,8 @@ test("web service requires auth and supports uploads, PDF generation, and downlo
   const loggedIn = await login(password);
   assert.equal(loggedIn.status, 200);
   cookie = loggedIn.headers.get("set-cookie").split(";")[0];
+  const appPage = await fetch(base, { headers: { Cookie: cookie } });
+  assert.match(await appPage.text(), /src="\/omes-logo\.png"/);
 
   const call = async (name, args = {}) => {
     const response = await fetch(`${base}/api/call`, {

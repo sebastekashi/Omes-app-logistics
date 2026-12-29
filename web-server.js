@@ -472,6 +472,9 @@ async function handle(req, res) {
   if (req.method === "GET" && url.pathname === "/styles.css") {
     return sendFile(res, path.join(ROOT, "styles.css"), "styles.css", "text/css; charset=utf-8", "inline");
   }
+  if (req.method === "GET" && url.pathname === "/omes-logo.png") {
+    return sendFile(res, path.join(ROOT, "web", "omes-logo.png"), "omes-logo.png", "image/png", "inline");
+  }
   if (req.method === "POST" && url.pathname === "/api/login") {
     const ip = req.socket.remoteAddress || "unknown";
     for (const [address, value] of loginAttempts) {
